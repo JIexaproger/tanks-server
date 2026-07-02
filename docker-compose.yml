@@ -3,5 +3,7 @@ services:
   tanks:
     build: .
     ports:
-      - "8080:8080"
+      - "9090:9090"
+    environment:
+      - PORT=9090
     restart: unless-stopped
