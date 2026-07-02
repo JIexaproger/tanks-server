@@ -11,12 +11,13 @@ canvas{display:block}
 #ui{position:absolute;top:20px;left:50%;transform:translateX(-50%);color:#fff;font:22px monospace;text-align:center;pointer-events:none;text-shadow:0 0 12px rgba(0,0,0,.8);letter-spacing:3px}
 #hp{position:absolute;bottom:30px;left:30px;color:#fff;font:20px monospace;pointer-events:none;text-shadow:0 0 10px rgba(0,0,0,.8)}
 #hp span{color:#f44}
+#shieldIcon{position:absolute;bottom:55px;left:30px;color:#4af;font:18px monospace;pointer-events:none;text-shadow:0 0 8px rgba(0,0,0,.8);display:none}
 #playersOnline{position:absolute;top:70px;right:30px;color:rgba(255,255,255,.5);font:14px monospace;pointer-events:none;text-shadow:0 0 8px rgba(0,0,0,.8)}
 #crosshair{position:absolute;top:50%;left:50%;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none}
-#crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(255,255,255,.5);border-radius:1px}
+#crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(255,255,255,.4);border-radius:1px}
 #crosshair::before{width:2px;height:20px;top:0;left:9px}
 #crosshair::after{width:20px;height:2px;top:9px;left:0}
-#controls{position:absolute;bottom:30px;right:30px;color:rgba(255,255,255,.3);font:12px monospace;text-align:right;pointer-events:none;line-height:1.6;user-select:none}
+#controls{position:absolute;bottom:30px;right:30px;color:rgba(255,255,255,.25);font:12px monospace;text-align:right;pointer-events:none;line-height:1.6;user-select:none}
 #status{position:absolute;top:60px;left:50%;transform:translateX(-50%);color:#ffa;font:14px monospace;pointer-events:none;text-shadow:0 0 8px rgba(0,0,0,.8)}
 #death{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#f44;font:28px monospace;pointer-events:none;text-shadow:0 0 20px rgba(0,0,0,.9);display:none}
 </style>
@@ -28,10 +29,9 @@ canvas{display:block}
 <div id="death">УНИЧТОЖЕН</div>
 <div id="crosshair"></div>
 <div id="hp">HP: <span id="hpVal">100</span></div>
+<div id="shieldIcon">🛡️ ЩИТ</div>
 <div id="playersOnline"></div>
-<div id="controls">
-WASD — движение | Мышь — башня | ЛКМ — огонь
-</div>
+<div id="controls">WASD — движение | Мышь — башня | ЛКМ — огонь</div>
 
 <script type="importmap">
 {
@@ -46,8 +46,8 @@ import * as THREE from 'three';
 
 // --- Scene ---
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x7ec8e3);
-scene.fog = new THREE.Fog(0x7ec8e3, 80, 250);
+scene.background = new THREE.Color(0x5a8cba);
+scene.fog = new THREE.Fog(0x5a8cba, 60, 200);
 
 const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 400);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -57,7 +57,6 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 
-// Lights
 scene.add(new THREE.AmbientLight(0x404060, 0.5));
 const sun = new THREE.DirectionalLight(0xffeedd, 1.8);
 sun.position.set(40, 60, 20);
@@ -72,23 +71,32 @@ sun.shadow.camera.bottom = -60;
 scene.add(sun);
 scene.add(new THREE.HemisphereLight(0x87ceeb, 0x3d2b1f, 0.3));
 
-// Ground
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(300, 300),
-  new THREE.MeshStandardMaterial({ color: 0x5a8f4a, roughness: 0.95, metalness: 0 })
+  new THREE.MeshStandardMaterial({ color: 0x4a7a3a, roughness: 0.95, metalness: 0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
-const grid = new THREE.GridHelper(300, 60, 0x6a9f5a, 0x4a7f3a);
+const grid = new THREE.GridHelper(300, 60, 0x5a8a4a, 0x3a6a2a);
 grid.position.y = 0.1;
 scene.add(grid);
 
-// Obstacles
+// --- Obstacles ---
 const obsData = [
-  [-30, -30, 12, 8, 12, 0x8B7355], [25, -20, 8, 4, 8, 0x7a6b5a],
-  [-20, 25, 10, 6, 10, 0x6b5a4a], [30, 30, 14, 10, 14, 0x5a4a3a],
-  [0, -45, 6, 4, 6, 0x7a7a6a], [-45, 0, 8, 5, 8, 0x6a6a5a],
+  [0, 0, 10, 4, 10, 0x8a7a6a],
+  [-30, -30, 10, 5, 10, 0x7a6a5a],
+  [30, -30, 10, 5, 10, 0x7a6a5a],
+  [-30, 30, 10, 5, 10, 0x7a6a5a],
+  [30, 30, 10, 5, 10, 0x7a6a5a],
+  [-18, 0, 5, 3, 5, 0x6a5a4a],
+  [18, 0, 5, 3, 5, 0x6a5a4a],
+  [0, -18, 5, 3, 5, 0x6a5a4a],
+  [0, 18, 5, 3, 5, 0x6a5a4a],
+  [-22, -22, 4, 2, 7, 0x5a4a3a],
+  [22, 22, 4, 2, 7, 0x5a4a3a],
+  [-22, 22, 7, 2, 4, 0x5a4a3a],
+  [22, -22, 7, 2, 4, 0x5a4a3a],
 ];
 obsData.forEach(([x, z, w, h, d, c]) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
@@ -99,8 +107,8 @@ obsData.forEach(([x, z, w, h, d, c]) => {
 });
 
 // Trees
-for (let i = 0; i < 25; i++) {
-  const a = Math.random() * Math.PI * 2, d = 35 + Math.random() * 90;
+for (let i = 0; i < 20; i++) {
+  const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 80;
   const x = Math.cos(a) * d, z = Math.sin(a) * d;
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 2, 6),
     new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.9 }));
@@ -110,36 +118,80 @@ for (let i = 0; i < 25; i++) {
   crown.position.set(x, 2.2+Math.random()*0.5, z); crown.castShadow = true; scene.add(crown);
 }
 
+// --- Shield pickups visual ---
+const shieldPickupMeshes = [];
+const shieldPositions = [
+  [25, 0], [-25, 0], [0, 25], [0, -25]
+];
+shieldPositions.forEach(([x, z]) => {
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x4488ff, transparent: true, opacity: 0.4 })
+  );
+  glow.position.set(x, 0.3, z);
+  scene.add(glow);
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.7, 0.08, 8, 16),
+    new THREE.MeshBasicMaterial({ color: 0x66aaff, transparent: true, opacity: 0.7 })
+  );
+  ring.position.set(x, 0.15, z);
+  ring.rotation.x = Math.PI / 2;
+  scene.add(ring);
+
+  const pillar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.15, 0.2, 0.6, 8),
+    new THREE.MeshStandardMaterial({ color: 0x6688bb, roughness: 0.3, metalness: 0.5 })
+  );
+  pillar.position.set(x, 0.3, z);
+  pillar.castShadow = true;
+  scene.add(pillar);
+
+  shieldPickupMeshes.push({ glow, ring, pillar, active: true });
+});
+
 // --- Tank factory ---
 function createTankMesh(color) {
   const g = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.2 });
-  const turretMat = new THREE.MeshStandardMaterial({ color: lighten(color, 15), roughness: 0.6, metalness: 0.3 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.4, metalness: 0.6 });
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222, roughness: 0.9 });
+  const bMat = new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.2 });
+  const tMat = new THREE.MeshStandardMaterial({ color: lighten(color, 15), roughness: 0.6, metalness: 0.3 });
+  const dMat = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.4, metalness: 0.6 });
+  const wMat = new THREE.MeshStandardMaterial({ color: 0x222, roughness: 0.9 });
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 4.5), bodyMat);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 4.5), bMat);
   body.position.y = 0.4; body.castShadow = body.receiveShadow = true; g.add(body);
 
   [-1.8, 1.8].forEach(x => {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 4.6), wheelMat);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 4.6), wMat);
     t.position.set(x, 0.15, 0); t.castShadow = true; g.add(t);
     for (let i = -1; i <= 1; i++) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.25, 8), wheelMat);
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.25, 8), wMat);
       w.rotation.z = Math.PI / 2; w.position.set(x, 0.12, i*1.4); g.add(w);
     }
   });
 
   const turret = new THREE.Group();
   turret.position.y = 0.9; g.add(turret);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.4, 12), turretMat);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.4, 12), tMat);
   base.position.y = 0; base.castShadow = true; turret.add(base);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6), darkMat);
-  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.2, 1); turret.add(barrel);
-  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.15), darkMat);
-  muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.2, 1.85); turret.add(muzzle);
-  const hatch = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8, 0, Math.PI*2, 0, Math.PI/2), turretMat);
+
+  // Barrel points in -Z (forward in Three.js)
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6), dMat);
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.2, -1); turret.add(barrel);
+  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.15), dMat);
+  muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.2, -1.85); turret.add(muzzle);
+  const hatch = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8, 0, Math.PI*2, 0, Math.PI/2), tMat);
   hatch.position.set(0.5, 0, -0.3); turret.add(hatch);
+
+  // Shield indicator (ring above tank)
+  const shieldRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.9, 0.06, 6, 16),
+    new THREE.MeshBasicMaterial({ color: 0x44aaff, transparent: true, opacity: 0 })
+  );
+  shieldRing.position.y = 1.8;
+  shieldRing.rotation.x = Math.PI / 2;
+  g.add(shieldRing);
+  g.userData.shieldRing = shieldRing;
 
   return g;
 }
@@ -151,13 +203,12 @@ function lighten(hex, amt) {
 }
 
 // --- Player entities ---
-const entities = new Map(); // id -> { mesh, target: {...}, turret: Group }
+const entities = new Map();
+const entityTurrets = new Map();
 let myId = null;
-let myColor = '#4a6b3c';
-const turretRefs = new Map(); // id -> turret group reference
 
 // --- Bullets ---
-const bulletMeshes = new Map(); // id -> Mesh
+const bulletMeshes = new Map();
 
 // --- WebSocket ---
 const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -176,7 +227,6 @@ function connect() {
       const msg = JSON.parse(e.data);
       if (msg.type === 'welcome') {
         myId = msg.id;
-        myColor = msg.color;
         document.getElementById('status').textContent = `ID: ${myId}`;
         document.title = `Танчики — ${myId}`;
       } else if (msg.type === 'state') {
@@ -240,28 +290,28 @@ function onState(state) {
       mesh.position.set(sp.x, 0, sp.z);
       mesh.rotation.y = sp.bodyAngle;
       scene.add(mesh);
-      let turretGroup = null;
+      let tGroup = null;
       for (const c of mesh.children) {
-        if (c.type === 'Group') { turretGroup = c; break; }
+        if (c.type === 'Group') { tGroup = c; break; }
       }
-      if (turretGroup) turretGroup.rotation.y = sp.turretAngle;
-      ent = { mesh, turret: turretGroup, target: { x: sp.x, z: sp.z, bodyAngle: sp.bodyAngle, turretAngle: sp.turretAngle, hp: sp.hp, alive: true } };
+      if (tGroup) tGroup.rotation.y = sp.turretAngle;
+      ent = { mesh, turret: tGroup, target: { x: sp.x, z: sp.z, bodyAngle: sp.bodyAngle, turretAngle: sp.turretAngle, hp: sp.hp, alive: true, shield: false } };
       entities.set(sp.id, ent);
     }
 
     const t = ent.target;
-    t.x = sp.x;
-    t.z = sp.z;
-    t.bodyAngle = sp.bodyAngle;
-    t.turretAngle = sp.turretAngle;
-    t.hp = sp.hp;
-    t.alive = sp.alive;
-
-    // Show/hide on death
+    t.x = sp.x; t.z = sp.z;
+    t.bodyAngle = sp.bodyAngle; t.turretAngle = sp.turretAngle;
+    t.hp = sp.hp; t.alive = sp.alive; t.shield = sp.shield;
     ent.mesh.visible = sp.alive;
+
+    // Shield ring visibility
+    if (ent.mesh.userData.shieldRing) {
+      ent.mesh.userData.shieldRing.material.opacity = sp.shield ? 0.6 : 0;
+    }
   }
 
-  // Remove disconnected players
+  // Remove disconnected
   for (const [id, ent] of entities) {
     if (!serverIds.has(id) && id !== myId) {
       scene.remove(ent.mesh);
@@ -269,30 +319,41 @@ function onState(state) {
     }
   }
 
-  // Update HP for self
+  // Self HP & shield
   if (myId && entities.has(myId)) {
     const hp = entities.get(myId).target.hp;
+    const shield = entities.get(myId).target.shield;
     document.getElementById('hpVal').textContent = Math.round(hp);
+    document.getElementById('shieldIcon').style.display = shield ? 'block' : 'none';
     if (hp <= 0) {
       document.getElementById('death').style.display = 'block';
+      document.getElementById('death').textContent = 'УНИЧТОЖЕН';
     } else {
       document.getElementById('death').style.display = 'none';
     }
   }
 
-  // Update player count
   document.getElementById('playersOnline').textContent = `● ${state.players.filter(p => p.alive).length}/${state.players.length}`;
 
-  // --- Bullets ---
-  // Remove stale bullet meshes
-  for (const [id, mesh] of bulletMeshes) {
-    if (!state.bullets.find(b => b.id === id)) {
-      scene.remove(mesh);
-      bulletMeshes.delete(id);
+  // --- Shield pickups ---
+  if (state.shields) {
+    for (let i = 0; i < shieldPickupMeshes.length; i++) {
+      const pk = shieldPickupMeshes[i];
+      const active = state.shields[i] && state.shields[i].active;
+      pk.active = active;
+      pk.glow.visible = active;
+      pk.ring.visible = active;
+      pk.pillar.visible = true;
     }
   }
 
-  // Update/create bullets
+  // --- Bullets ---
+  for (const [id, m] of bulletMeshes) {
+    if (!state.bullets.find(b => b.id === id)) {
+      scene.remove(m);
+      bulletMeshes.delete(id);
+    }
+  }
   for (const sb of state.bullets) {
     let bm = bulletMeshes.get(sb.id);
     if (!bm) {
@@ -300,11 +361,9 @@ function onState(state) {
         new THREE.SphereGeometry(0.1, 6, 6),
         new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0xff6600, emissiveIntensity: 2 })
       );
-      bm.castShadow = true;
-      scene.add(bm);
+      bm.castShadow = true; scene.add(bm);
       bulletMeshes.set(sb.id, bm);
     }
-    // Store velocity and position for extrapolation
     bm.position.set(sb.x, sb.y, sb.z);
     bm.userData.vx = sb.vx;
     bm.userData.vz = sb.vz;
@@ -316,7 +375,7 @@ let lastSend = 0;
 function sendInput() {
   if (!connected || !ws || ws.readyState !== 1 || !myId) return;
   const now = Date.now();
-  if (now - lastSend < 30) return; // ~33 times/sec
+  if (now - lastSend < 30) return;
   lastSend = now;
   ws.send(JSON.stringify({
     type: 'input',
@@ -326,7 +385,6 @@ function sendInput() {
   }));
 }
 
-// --- Interpolation ---
 function lerpAngle(a, b, t) {
   let d = b - a;
   if (d > Math.PI) d -= Math.PI * 2;
@@ -342,25 +400,28 @@ function update(dt) {
     const t = ent.target;
     const m = ent.mesh;
 
-    // Interpolate position
     m.position.x += (t.x - m.position.x) * 0.15;
     m.position.z += (t.z - m.position.z) * 0.15;
-
-    // Interpolate body rotation
     m.rotation.y = lerpAngle(m.rotation.y, t.bodyAngle, 0.15);
-
-    // Interpolate turret rotation
     if (ent.turret) {
       ent.turret.rotation.y = lerpAngle(ent.turret.rotation.y, t.turretAngle, 0.15);
     }
 
-    // Die effect - scale down on death
-    if (!t.alive && m.scale.x > 0.1) {
-      m.scale.setScalar(m.scale.x - dt * 2);
+    if (!t.alive && m.scale.x > 0.1) m.scale.setScalar(m.scale.x - dt * 2);
+    if (t.alive && m.scale.x < 1) m.scale.setScalar(Math.min(1, m.scale.x + dt * 2));
+
+    // Rotate shield ring
+    if (m.userData.shieldRing && t.shield) {
+      m.userData.shieldRing.rotation.z += dt * 2;
     }
-    if (t.alive && m.scale.x < 1) {
-      m.scale.setScalar(Math.min(1, m.scale.x + dt * 2));
-    }
+  }
+
+  // Animate shield pickups
+  for (const pk of shieldPickupMeshes) {
+    if (!pk.active) continue;
+    pk.glow.position.y = 0.3 + Math.sin(performance.now() / 500) * 0.1;
+    pk.ring.rotation.z += dt * 1.5;
+    pk.glow.material.opacity = 0.3 + Math.sin(performance.now() / 400) * 0.15;
   }
 
   // Extrapolate bullets
@@ -369,7 +430,7 @@ function update(dt) {
     bm.position.z += bm.userData.vz * dt;
   }
 
-  // Camera - follow self
+  // Camera
   if (myId && entities.has(myId)) {
     const ent = entities.get(myId);
     const pos = ent.mesh.position;
@@ -384,7 +445,6 @@ function update(dt) {
   }
 }
 
-// --- Game loop ---
 let prev = performance.now();
 function frame() {
   const now = performance.now();
