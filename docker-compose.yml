@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.tanks.rule=Host(`tanks.klisov.ru`)"
+      - "traefik.http.routers.tanks.rule=Host(`gazantanks.klisov.ru`)"
       - "traefik.http.services.tanks.loadbalancer.server.port=9090"
       - "traefik.http.routers.tanks.tls.certresolver=letsEncryptProd"
 
