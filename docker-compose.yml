@@ -2,8 +2,17 @@ version: '3.8'
 services:
   tanks:
     build: .
-    ports:
-      - "9090:9090"
-    environment:
-      - PORT=9090
+    env_file:
+      - stack.env
+    networks:
+      - traefik_default
     restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.tanks.rule=Host(`tanks.klisov.ru`)"
+      - "traefik.http.services.tanks.loadbalancer.server.port=9090"
+      - "traefik.http.routers.tanks.tls.certresolver=letsEncryptProd"
+
+networks:
+  traefik_default:
+    external: true
